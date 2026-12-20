@@ -1,7 +1,9 @@
 import { redirect } from 'next/navigation'
 import { AppShell } from '@/components/layout/app-shell'
 import { createClient } from '@/lib/supabase/server'
-import { NAV_COLABORADOR } from '@/lib/nav'
+import { AvisoDp } from './dp/aviso'
+import { AvisoNovaSolicitacao } from './gestor/aviso'
+import { NAV_COLABORADOR, NAV_DP, NAV_GESTOR } from '@/lib/nav'
 
 const PAPEL_LABEL: Record<string, string> = {
   admin: 'Admin',
@@ -38,8 +40,18 @@ export default async function AuthenticatedLayout({
     <AppShell
       userName={user.email ?? 'Usuário'}
       userRole={userRole}
-      sections={papelId === 'colaborador' ? NAV_COLABORADOR : []}
+      sections={
+        papelId === 'colaborador'
+          ? NAV_COLABORADOR
+          : papelId === 'gestor'
+            ? NAV_GESTOR
+            : papelId === 'dp'
+              ? NAV_DP
+              : []
+      }
     >
+      {papelId === 'gestor' ? <AvisoNovaSolicitacao /> : null}
+      {papelId === 'dp' ? <AvisoDp /> : null}
       {children}
     </AppShell>
   )

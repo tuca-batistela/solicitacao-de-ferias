@@ -1,5 +1,33 @@
 export const STATUS_ENVIADO_AO_GESTOR = 'enviado para o gestor'
+export const STATUS_APROVADO_PELO_GESTOR = 'aprovado pelo gestor'
+export const STATUS_RECUSADO_PELO_GESTOR = 'recusado pelo gestor'
+export const STATUS_EM_ATENDIMENTO_NO_DP = 'em atendimento no DP'
+export const STATUS_AGUARDANDO_ASSINATURA = 'aguardando assinatura'
+export const STATUS_ENCERRADO = 'encerrado'
 export const PRAZO_MINIMO_DIAS = 15
+export const PRAZO_RESPOSTA_DIAS = 10
+export const PRAZO_SEGUIMENTO_DIAS = 10
+export const ANTECEDENCIA_ASSINATURA_DIAS = 5
+
+export const STATUS_ABERTOS_DP = [
+  STATUS_APROVADO_PELO_GESTOR,
+  STATUS_EM_ATENDIMENTO_NO_DP,
+  STATUS_AGUARDANDO_ASSINATURA,
+] as const
+
+export const TEXTO_BLOQUEIO_SEGUIMENTO =
+  'A aprovação chegou com menos de 10 dias para o início. Não é possível dar seguimento.'
+
+export const TEXTO_BLOQUEIO_CHAMADO =
+  'O chamado para assinar só segue com 5 dias ou mais de antecedência.'
+
+export const MOTIVOS_RECUSA = [
+  'Dados faltantes',
+  'Não combinou com a equipe',
+  'Outros',
+] as const
+
+export type MotivoRecusa = (typeof MOTIVOS_RECUSA)[number]
 
 export type RascunhoSolicitacao = {
   nome: string
@@ -35,12 +63,137 @@ export function diferencaEmDias(de: Date, ate: Date) {
   return Math.round(ms / 86_400_000)
 }
 
+export function paraIso(data: Date) {
+  const local = dataLocal(data)
+  const mes = String(local.getMonth() + 1).padStart(2, '0')
+  const dia = String(local.getDate()).padStart(2, '0')
+  return `${local.getFullYear()}-${mes}-${dia}`
+}
+
 export function dataMinimaDeSaida(hoje: Date) {
   const data = dataLocal(hoje)
   data.setDate(data.getDate() + PRAZO_MINIMO_DIAS)
-  const mes = String(data.getMonth() + 1).padStart(2, '0')
-  const dia = String(data.getDate()).padStart(2, '0')
-  return `${data.getFullYear()}-${mes}-${dia}`
+  return paraIso(data)
+}
+
+export function prazoFinal(dataEnvio: string) {
+  const data = parseDataIso(dataEnvio)
+  if (!data) return null
+  data.setDate(data.getDate() + PRAZO_RESPOSTA_DIAS)
+  return paraIso(data)
+}
+
+export function seguimentoPermitido(
+  dataResposta: string | null,
+  dataSaida: string | null,
+) {
+  if (!dataResposta || !dataSaida) return false
+  const resposta = parseDataIso(dataResposta)
+  const saida = parseDataIso(dataSaida)
+  if (!resposta || !saida) return false
+  return diferencaEmDias(resposta, saida) >= PRAZO_SEGUIMENTO_DIAS
+}
+
+export function chamadoPermitido(dataSaida: string | null, hoje: Date) {
+  if (!dataSaida) return false
+  const saida = parseDataIso(dataSaida)
+  if (!saida) return false
+  return diferencaEmDias(hoje, saida) >= ANTECEDENCIA_ASSINATURA_DIAS
+}
+
+export function prazoRespostaNoFim(dataEnvio: string | null, hoje: Date) {
+  if (!dataEnvio) return false
+  const prazo = prazoFinal(dataEnvio)
+  if (!prazo) return false
+  const data = parseDataIso(prazo)
+  if (!data) return false
+  return diferencaEmDias(hoje, data) <= 0
+}
+
+export function limiteEnvioComPrazoNoFim(hoje: Date) {
+  const data = dataLocal(hoje)
+  data.setDate(data.getDate() - PRAZO_RESPOSTA_DIAS)
+  return paraIso(data)
+}
+
+export function comQuemDp(status: string, nome: string, atendidoPor: string) {
+  if (status === STATUS_EM_ATENDIMENTO_NO_DP) return atendidoPor || '—'
+  if (status === STATUS_AGUARDANDO_ASSINATURA) return nome || '—'
+  if (status === STATUS_ENCERRADO) return 'Encerrado'
+  return 'Ainda não iniciado'
+}
+
+export function dataDoTempoDp(
+  status: string,
+  dataResposta: string | null,
+  dataEtapa: string | null,
+) {
+  if (status === STATUS_APROVADO_PELO_GESTOR) return dataResposta ?? ''
+  return dataEtapa ?? ''
+}
+
+export function bloqueioDp(
+  status: string,
+  dataResposta: string | null,
+  dataSaida: string | null,
+  hoje: Date,
+) {
+  if (
+    status === STATUS_APROVADO_PELO_GESTOR &&
+    !seguimentoPermitido(dataResposta, dataSaida)
+  ) {
+    return TEXTO_BLOQUEIO_SEGUIMENTO
+  }
+
+  if (status === STATUS_EM_ATENDIMENTO_NO_DP) {
+    if (!seguimentoPermitido(dataResposta, dataSaida)) {
+      return TEXTO_BLOQUEIO_SEGUIMENTO
+    }
+    if (!chamadoPermitido(dataSaida, hoje)) return TEXTO_BLOQUEIO_CHAMADO
+  }
+
+  return ''
+}
+
+export function textoAvisoPendenteDp(quantidade: number) {
+  if (quantidade === 1) {
+    return 'Há um processo que ainda não começou a ser atendido.'
+  }
+  return `Há ${quantidade} processos que ainda não começaram a ser atendidos.`
+}
+
+export function textoAvisoPrazoDp(quantidade: number) {
+  if (quantidade === 1) {
+    return 'Há um processo perto de encerrar o prazo de resposta.'
+  }
+  return `Há ${quantidade} processos perto de encerrar o prazo de resposta.`
+}
+
+export function pesoProcessoDp(status: string) {
+  if (status === STATUS_APROVADO_PELO_GESTOR) return 0
+  if (status === STATUS_EM_ATENDIMENTO_NO_DP) return 1
+  if (status === STATUS_AGUARDANDO_ASSINATURA) return 2
+  return 3
+}
+
+export function motivoValido(valor: string): valor is MotivoRecusa {
+  return (MOTIVOS_RECUSA as readonly string[]).includes(valor)
+}
+
+export function textoAvisoNovaSolicitacao(quantidade: number) {
+  if (quantidade === 1) return 'Chegou uma nova solicitação de férias.'
+  return `Chegaram ${quantidade} novas solicitações de férias.`
+}
+
+export function compararRecebidas(
+  a: { status: string | null; dataEnvio: string },
+  b: { status: string | null; dataEnvio: string },
+) {
+  const peso = (status: string | null) =>
+    status === STATUS_ENVIADO_AO_GESTOR ? 0 : 1
+  const porPendencia = peso(a.status) - peso(b.status)
+  if (porPendencia !== 0) return porPendencia
+  return a.dataEnvio.localeCompare(b.dataEnvio)
 }
 
 export function formatarData(valor: string) {

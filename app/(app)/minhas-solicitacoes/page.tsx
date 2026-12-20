@@ -1,17 +1,21 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import {
+  STATUS_RECUSADO_PELO_GESTOR,
   diasDesdeEnvio,
   formatarData,
   hojeNoBrasil,
   textoTempoDecorrido,
 } from '@/lib/domain/solicitacao'
+import { ListaNegativas, type Negativa } from './leitura'
 import { ListaSolicitacoes, type SolicitacaoLinha } from './lista'
 
 type Registro = {
   id: string
   data_envio: string | null
   status: string | null
+  motivo_recusa: string | null
+  data_leitura: string | null
 }
 
 export default async function MinhasSolicitacoesPage() {
@@ -32,11 +36,24 @@ export default async function MinhasSolicitacoesPage() {
 
   const { data: registros, error } = await supabase
     .from('solicitacoes')
-    .select('id, data_envio, status')
+    .select('id, data_envio, status, motivo_recusa, data_leitura')
     .order('data_envio', { ascending: true })
 
   const hoje = hojeNoBrasil()
-  const linhas: SolicitacaoLinha[] = ((registros ?? []) as Registro[]).map(
+  const registrosLista = (registros ?? []) as Registro[]
+  const negativas: Negativa[] = registrosLista
+    .filter((registro) => registro.status === STATUS_RECUSADO_PELO_GESTOR)
+    .map((registro) => ({
+      id: registro.id,
+      dataEnvioTexto: registro.data_envio
+        ? formatarData(registro.data_envio)
+        : '—',
+      motivo: registro.motivo_recusa ?? '',
+      leituraTexto: registro.data_leitura
+        ? formatarData(registro.data_leitura)
+        : '',
+    }))
+  const linhas: SolicitacaoLinha[] = registrosLista.map(
     (registro) => ({
       id: registro.id,
       dataEnvio: registro.data_envio ?? '',
@@ -64,6 +81,7 @@ export default async function MinhasSolicitacoesPage() {
           Não foi possível consultar as solicitações.
         </p>
       ) : null}
+      {!error ? <ListaNegativas negativas={negativas} /> : null}
       {!error && linhas.length === 0 ? (
         <p className="text-sm text-muted-foreground">Nenhuma solicitação enviada.</p>
       ) : null}

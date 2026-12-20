@@ -262,7 +262,7 @@ function SidebarContent({
         </span>
         {!collapsed && (
           <span className="font-heading text-base font-semibold tracking-tight text-sidebar-foreground">
-            Finanças
+            Férias
           </span>
         )}
         {onClose ? (

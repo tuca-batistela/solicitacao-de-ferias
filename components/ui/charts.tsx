@@ -116,7 +116,7 @@ export function ColumnChart({
                 position="top"
                 fontSize={11}
                 fill="var(--color-foreground)"
-                formatter={(v: number) => v.toLocaleString('pt-BR')}
+                formatter={(v) => Number(v ?? 0).toLocaleString('pt-BR')}
               />
             )}
           </Bar>
@@ -158,7 +158,7 @@ export function BarChartH({
             position="right"
             fontSize={11}
             fill="var(--color-foreground)"
-            formatter={(v: number) => v.toLocaleString('pt-BR')}
+            formatter={(v) => Number(v ?? 0).toLocaleString('pt-BR')}
           />
         </Bar>
       </BarChart>
@@ -290,7 +290,7 @@ export function SimpleLineChart({
             position="top"
             fontSize={11}
             fill="var(--color-foreground)"
-            formatter={(v: number) => v.toLocaleString('pt-BR')}
+            formatter={(v) => Number(v ?? 0).toLocaleString('pt-BR')}
           />
         </Line>
       </LineChart>
@@ -340,7 +340,7 @@ export function FunnelChartComp({
             fontSize={11}
             fill="var(--color-muted-foreground)"
             stroke="none"
-            formatter={(v: number) => v.toLocaleString('pt-BR')}
+            formatter={(v) => Number(v ?? 0).toLocaleString('pt-BR')}
           />
         </Funnel>
       </FunnelChart>

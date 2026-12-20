@@ -303,7 +303,8 @@ export function DataTable<T>({
                         key={col.key}
                         style={colStyle(col)}
                         className={cn(
-                          'truncate px-4 py-3 align-middle',
+                          'px-4 py-3 align-middle',
+                          col.cell ? 'whitespace-normal' : 'truncate',
                           col.align === 'right' && 'text-right',
                           col.align === 'center' && 'text-center',
                           colBodyCellClass(colIndex),

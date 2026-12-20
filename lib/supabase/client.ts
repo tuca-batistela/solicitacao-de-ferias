@@ -1,16 +1,12 @@
 import { createBrowserClient } from '@supabase/ssr'
 
 export function createClient() {
-  return createBrowserClient(
-    requiredEnv('NEXT_PUBLIC_SUPABASE_URL'),
-    requiredEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY'),
-  )
-}
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
-function requiredEnv(name: string) {
-  const value = process.env[name]
-  if (!value) {
-    throw new Error(`Defina ${name} no ambiente.`)
+  if (!url || !anonKey) {
+    throw new Error('Defina NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY no ambiente.')
   }
-  return value
+
+  return createBrowserClient(url, anonKey)
 }

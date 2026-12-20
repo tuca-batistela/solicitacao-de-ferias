@@ -1,127 +1,45 @@
-# Nova UI — Template Mestre
+# Solicitação de Férias
 
-Sistema de design profissional em Next.js com componentes reutilizáveis, paletas de cores, dark mode, gráficos e painel de personalização em tempo real.
+Sistema para o colaborador pedir férias, o gestor aprovar ou recusar, e o DP finalizar o processo. Substitui o pedido por e-mail. A equipe do colaborador não entra no sistema. O DP não imprime o recibo aqui: só indica o status.
 
-## Funcionalidades
+## O que cada papel faz
 
-- **Showcase de componentes** — botões, inputs, tabelas, dialogs, calendário, tabs e mais
-- **Paletas de cores** — 6 temas (Esmeralda, Azul, Violeta, Laranja, Rosa, Slate)
-- **Gráficos** — visualizações com Recharts
-- **CRUD de exemplo** — layout pronto para listagem e formulários
-- **Preset de aparência** — tema, raio, sombra, densidade, zoom, sidebar e conjunto de ícones
-- **Dark mode** — suporte a light, dark e system
-- **Persistência preparada** — camada pronta para salvar presets no banco via `DATABASE_URL`
-
-## Stack
-
-| Tecnologia | Versão |
-|---|---|
-| Next.js | 16 |
-| React | 19 |
-| TypeScript | 5.7 |
-| Tailwind CSS | 4 |
-| shadcn/ui | base-nova |
-| Recharts | 3 |
-| Motion | 12 |
+- **Colaborador** — solicita férias em `/solicitar` e acompanha em `/minhas-solicitacoes`. O envio exige conversa com a equipe e pelo menos 15 dias de antecedência. Depois de uma recusa, lê o motivo e dá aceite.
+- **Gestor** — vê o aviso de solicitação nova, a lista em `/recebidas` com o prazo de 10 dias, e o painel em `/painel`. Aceita ou recusa. Na recusa, o motivo é obrigatório: Dados faltantes, Não combinou com a equipe, ou Outros. Vê a data em que a negativa foi lida.
+- **DP** — vê os processos em `/processos` e os avisos em `/avisos-dp`. Inicia o atendimento, chama para assinar e encerra. Não segue aprovação que chegou com menos de 10 dias para a saída. O chamado para assinar exige 5 dias ou mais de antecedência.
+- **Admin** — entra pelo usuário criado no seed. Não há cadastro público.
 
 ## Pré-requisitos
 
 - Node.js 20+
-- npm, pnpm ou yarn
+- Projeto Supabase com as migrations desta pasta aplicadas, na ordem do nome do arquivo
 
-## Instalação
+## Configuração
+
+1. Copie `.env.example` para `.env` e preencha a URL, a chave anônima, a service role e os e-mails e senhas do seed.
+2. No Supabase Auth:
+   - Site URL: `http://localhost:3000`
+   - Redirect URL: `http://localhost:3000/auth/callback`
+   - Cadastro público desligado
+3. Aplique os arquivos de `supabase/migrations/` no SQL Editor, do mais antigo para o mais novo.
+4. Crie os usuários:
 
 ```bash
-# Clone o repositório
-git clone <url-do-repositorio>
-cd template-mestre
-
-# Instale as dependências (escolha um gerenciador)
 npm install
-# ou
-pnpm install
-```
-
-## Desenvolvimento
-
-```bash
+npm run seed:usuarios
 npm run dev
-# ou
-pnpm dev
 ```
 
-Acesse [http://localhost:3000](http://localhost:3000).
+Abra [http://localhost:3000](http://localhost:3000).
 
-## Scripts disponíveis
+## Scripts
 
-| Comando | Descrição |
+| Comando | Uso |
 |---|---|
 | `npm run dev` | Servidor de desenvolvimento |
 | `npm run build` | Build de produção |
 | `npm run start` | Servidor de produção |
-| `npm run lint` | Executa o ESLint |
+| `npm run seed:usuarios` | Cria ou atualiza admin, colaborador, gestor e DP |
+| `npm run verificar:solicitacao` | Confere se uma solicitação de prova persiste no Supabase |
 
-## Estrutura do projeto
-
-```
-template-mestre/
-├── app/                  # App Router (layout, página, server actions)
-├── components/
-│   ├── layout/           # Shell da aplicação
-│   ├── pages/            # Views do showcase (componentes, cores, gráficos, CRUD)
-│   ├── providers/        # Contextos de tema, paleta, densidade, etc.
-│   └── ui/               # Componentes reutilizáveis (shadcn)
-├── hooks/                # Hooks customizados
-├── lib/                  # Utilitários, presets, paletas, navegação
-└── public/               # Assets estáticos
-```
-
-## Variáveis de ambiente
-
-Crie um arquivo `.env.local` na raiz do projeto:
-
-```env
-# Opcional — habilita persistência de presets no banco de dados
-DATABASE_URL=postgresql://usuario:senha@host:5432/banco
-```
-
-Sem `DATABASE_URL`, os presets são mantidos apenas no `localStorage` do navegador.
-
-### Esquema sugerido (Supabase / PostgreSQL)
-
-```sql
-create table user_presets (
-  user_id    text primary key,
-  preset     jsonb not null,
-  updated_at timestamptz not null default now()
-);
-```
-
-A persistência é gerenciada em `lib/preset-store.ts` e exposta via Server Actions em `app/actions/preset.ts`.
-
-## Personalização
-
-O preset de aparência (`AppPreset`) controla:
-
-- **theme** — `light` | `dark` | `system`
-- **palette** — paleta de cores ativa
-- **radius** — arredondamento dos componentes
-- **shadow** — estilo de sombra
-- **density** — espaçamento compacto ou confortável
-- **zoom** — escala da interface
-- **sidebar** — visibilidade e estilo da barra lateral
-- **iconSet** — conjunto de ícones (Lucide, Hugeicons)
-
-Defina novos valores em `lib/preset.ts` e nos arquivos de configuração em `lib/`.
-
-## Deploy
-
-O projeto é compatível com [Vercel](https://vercel.com). Configure `DATABASE_URL` nas variáveis de ambiente do projeto antes do deploy.
-
-```bash
-npm run build
-```
-
-## Licença
-
-Projeto privado.
+Segredos ficam só no `.env`. Não commitar esse arquivo.

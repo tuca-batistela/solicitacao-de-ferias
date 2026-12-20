@@ -12,5 +12,29 @@ export default async function HomePage() {
     redirect('/solicitar')
   }
 
-  return null
+  if (data.user.app_metadata?.papel === 'gestor') {
+    redirect('/recebidas')
+  }
+
+  if (data.user.app_metadata?.papel === 'dp') {
+    redirect('/processos')
+  }
+
+  if (data.user.app_metadata?.papel === 'admin') {
+    return (
+      <section className="flex max-w-xl flex-col gap-3">
+        <h1 className="text-lg font-semibold tracking-tight">Administração</h1>
+        <p className="text-sm text-muted-foreground">
+          O administrador entra no sistema. Colaborador, gestor e DP usam os
+          usuários criados pelo seed. Não há cadastro aberto.
+        </p>
+      </section>
+    )
+  }
+
+  return (
+    <p className="text-sm text-muted-foreground">
+      Esta conta não tem um papel de acesso.
+    </p>
+  )
 }

@@ -17,6 +17,47 @@ export type NavSection = {
 // Itens das telas S01–S11 entram na fase que construir cada uma.
 export const NAV_SECTIONS: NavSection[] = []
 
+export const NAV_GESTOR: NavSection[] = [
+  {
+    title: 'Férias',
+    items: [
+      {
+        label: 'Avisos',
+        href: '/avisos',
+        icon: 'notification',
+      },
+      {
+        label: 'Solicitações recebidas',
+        href: '/recebidas',
+        icon: 'files',
+      },
+      {
+        label: 'Painel',
+        href: '/painel',
+        icon: 'dashboard',
+      },
+    ],
+  },
+]
+
+export const NAV_DP: NavSection[] = [
+  {
+    title: 'Férias',
+    items: [
+      {
+        label: 'Avisos',
+        href: '/avisos-dp',
+        icon: 'notification',
+      },
+      {
+        label: 'Processos',
+        href: '/processos',
+        icon: 'dashboard',
+      },
+    ],
+  },
+]
+
 export const NAV_COLABORADOR: NavSection[] = [
   {
     title: 'Férias',
